@@ -1,0 +1,44 @@
+{
+  "schema_version": "0.1",
+  "dataset_type": "asset_lineage",
+  "assets": [
+    {
+      "asset_id": "ASSET-A",
+      "asset_type": "concept",
+      "name": "Original Concept",
+      "repository": "https://github.com/example/concept",
+      "version": "v0.1.0",
+      "parents": []
+    },
+    {
+      "asset_id": "ASSET-B",
+      "asset_type": "structure",
+      "name": "Derived Structure",
+      "repository": "https://github.com/example/structure",
+      "version": "v0.1.0",
+      "parents": [
+        "ASSET-A"
+      ]
+    },
+    {
+      "asset_id": "ASSET-C",
+      "asset_type": "implementation",
+      "name": "Implementation",
+      "repository": "https://github.com/example/implementation",
+      "version": "v0.1.0",
+      "parents": [
+        "ASSET-B"
+      ]
+    },
+    {
+      "asset_id": "ASSET-D",
+      "asset_type": "validation",
+      "name": "Validated Outcome",
+      "repository": "https://github.com/example/validation",
+      "version": "v0.1.0",
+      "parents": [
+        "ASSET-C"
+      ]
+    }
+  ]
+}
