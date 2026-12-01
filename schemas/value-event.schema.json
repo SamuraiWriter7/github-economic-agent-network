@@ -1,0 +1,394 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GEAN v0.1 Dataset Schema",
+  "description": "Schema for structural asset lineage, usage evidence, virtual value distribution, and human-governed allocation within GEAN v0.1.",
+  "type": "object",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/AssetLineageDataset"
+    },
+    {
+      "$ref": "#/$defs/ValueEventDataset"
+    }
+  ],
+  "$defs": {
+    "NonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "NonNegativeInteger": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "PositiveInteger": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "AssetType": {
+      "type": "string",
+      "enum": [
+        "question",
+        "concept",
+        "structure",
+        "protocol",
+        "implementation",
+        "validation",
+        "failure"
+      ]
+    },
+    "UsageType": {
+      "type": "string",
+      "enum": [
+        "reference",
+        "reuse",
+        "derivation",
+        "composition",
+        "validation"
+      ]
+    },
+    "VerificationStatus": {
+      "type": "string",
+      "enum": [
+        "unverified",
+        "verified",
+        "rejected"
+      ]
+    },
+    "GovernanceState": {
+      "type": "string",
+      "enum": [
+        "ACTIVE",
+        "HOLD",
+        "STOPPED"
+      ]
+    },
+    "Asset": {
+      "title": "Structural Asset",
+      "description": "A locally identifiable version of a reusable structural asset.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id",
+        "asset_type",
+        "name",
+        "repository",
+        "version",
+        "parents"
+      ],
+      "properties": {
+        "asset_id": {
+          "$ref": "#/$defs/NonEmptyString",
+          "description": "Unique asset-version identifier within the validation dataset."
+        },
+        "asset_type": {
+          "$ref": "#/$defs/AssetType"
+        },
+        "name": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "repository": {
+          "$ref": "#/$defs/NonEmptyString",
+          "description": "Declared repository or structural asset location."
+        },
+        "version": {
+          "$ref": "#/$defs/NonEmptyString",
+          "description": "Declared asset version or immutable commit reference."
+        },
+        "parents": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/NonEmptyString"
+          },
+          "description": "Identifiers of parent assets. An empty array represents a local root asset."
+        }
+      }
+    },
+    "AssetLineageDataset": {
+      "title": "Asset Lineage Dataset",
+      "description": "Local registry of structural assets and their declared lineage relationships.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "dataset_type",
+        "assets"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "dataset_type": {
+          "type": "string",
+          "const": "asset_lineage"
+        },
+        "assets": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Asset"
+          }
+        }
+      }
+    },
+    "UsageEvent": {
+      "title": "Structural Asset Usage Event",
+      "description": "A declared use of a structural asset associated with an outcome and contribution evidence.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "usage_id",
+        "asset_id",
+        "usage_type",
+        "outcome_ref",
+        "evidence_refs",
+        "verification_status"
+      ],
+      "properties": {
+        "usage_id": {
+          "$ref": "#/$defs/NonEmptyString",
+          "description": "Unique usage identifier within the value event dataset."
+        },
+        "asset_id": {
+          "$ref": "#/$defs/NonEmptyString",
+          "description": "Identifier of the directly used structural asset."
+        },
+        "usage_type": {
+          "$ref": "#/$defs/UsageType"
+        },
+        "outcome_ref": {
+          "$ref": "#/$defs/NonEmptyString",
+          "description": "Reference to the declared outcome of the usage event."
+        },
+        "evidence_refs": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/NonEmptyString"
+          },
+          "description": "References to declared contribution evidence."
+        },
+        "verification_status": {
+          "$ref": "#/$defs/VerificationStatus"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "verification_status"
+            ],
+            "properties": {
+              "verification_status": {
+                "const": "verified"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence_refs": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Allocation": {
+      "title": "Virtual Value Allocation",
+      "description": "A positive integer VC allocation assigned to an eligible structural asset.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id",
+        "amount"
+      ],
+      "properties": {
+        "asset_id": {
+          "$ref": "#/$defs/NonEmptyString",
+          "description": "Identifier of the structural asset receiving the allocation."
+        },
+        "amount": {
+          "$ref": "#/$defs/PositiveInteger",
+          "description": "Positive integer allocation in non-convertible Virtual Credits."
+        }
+      }
+    },
+    "Approval": {
+      "title": "Human Approval Record",
+      "description": "Declared human approval for a virtual distribution. This record does not authenticate human identity.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approved",
+        "actor_type",
+        "approver_id",
+        "approval_ref"
+      ],
+      "properties": {
+        "approved": {
+          "type": "boolean",
+          "const": true
+        },
+        "actor_type": {
+          "type": "string",
+          "const": "human"
+        },
+        "approver_id": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "approval_ref": {
+          "$ref": "#/$defs/NonEmptyString",
+          "description": "Approval reference bound to the declared distribution event."
+        }
+      }
+    },
+    "Governance": {
+      "title": "Governance Boundary",
+      "description": "An accepted virtual distribution requires an ACTIVE governance state and explicit declared human approval.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "approval"
+      ],
+      "properties": {
+        "state": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/GovernanceState"
+            },
+            {
+              "const": "ACTIVE"
+            }
+          ]
+        },
+        "approval": {
+          "$ref": "#/$defs/Approval"
+        }
+      }
+    },
+    "Settlement": {
+      "title": "Virtual-Real Settlement Boundary",
+      "description": "The economic transition gate remains closed in GEAN v0.1.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "conversion_requested",
+        "external_payment_requested"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "const": "virtual_only"
+        },
+        "conversion_requested": {
+          "type": "boolean",
+          "const": false
+        },
+        "external_payment_requested": {
+          "type": "boolean",
+          "const": false
+        }
+      }
+    },
+    "DistributionEvent": {
+      "title": "Virtual Distribution Event",
+      "description": "An explicitly authorized virtual value distribution associated with a declared verified usage event.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "usage_id",
+        "unit",
+        "authorized_total",
+        "allocations",
+        "reserved_value",
+        "governance",
+        "settlement"
+      ],
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/NonEmptyString",
+          "description": "Unique distribution event identifier within the value event dataset."
+        },
+        "event_type": {
+          "type": "string",
+          "const": "virtual_distribution"
+        },
+        "usage_id": {
+          "$ref": "#/$defs/NonEmptyString",
+          "description": "Reference to a registered usage event with verified status."
+        },
+        "unit": {
+          "type": "string",
+          "const": "VC",
+          "description": "Non-convertible experimental Virtual Credit unit."
+        },
+        "authorized_total": {
+          "$ref": "#/$defs/NonNegativeInteger",
+          "description": "Declared and approved total virtual value."
+        },
+        "allocations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/Allocation"
+          },
+          "description": "Allocations to the directly used asset or its registered ancestors. An empty array permits full reservation."
+        },
+        "reserved_value": {
+          "$ref": "#/$defs/NonNegativeInteger",
+          "description": "Authorized virtual value remaining unallocated."
+        },
+        "governance": {
+          "$ref": "#/$defs/Governance"
+        },
+        "settlement": {
+          "$ref": "#/$defs/Settlement"
+        }
+      }
+    },
+    "ValueEventDataset": {
+      "title": "Value Event Dataset",
+      "description": "Local collection of structural usage events and virtual value distributions.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "dataset_type",
+        "usage_events",
+        "distribution_events"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "const": "0.1"
+        },
+        "dataset_type": {
+          "type": "string",
+          "const": "value_events"
+        },
+        "usage_events": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/UsageEvent"
+          }
+        },
+        "distribution_events": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/DistributionEvent"
+          }
+        }
+      }
+    }
+  },
+  "$comment": "JSON Schema validates record structure and local field constraints. The GEAN reference validator must additionally enforce identifier uniqueness, cross-record references, directed acyclic lineage, verified usage association, single distribution per usage, recipient eligibility, approval reference uniqueness, exact integer representation, duplicate JSON key rejection, and virtual value conservation. Schema validation does not establish real-world contribution authenticity, human identity, legal ownership, or financial entitlement."
+}
