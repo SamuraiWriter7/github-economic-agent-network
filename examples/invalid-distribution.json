@@ -1,0 +1,58 @@
+{
+  "schema_version": "0.1",
+  "dataset_type": "value_events",
+  "usage_events": [
+    {
+      "usage_id": "USE-001",
+      "asset_id": "ASSET-D",
+      "usage_type": "reuse",
+      "outcome_ref": "OUTCOME-001",
+      "evidence_refs": [
+        "EVIDENCE-001"
+      ],
+      "verification_status": "verified"
+    }
+  ],
+  "distribution_events": [
+    {
+      "event_id": "DIST-001",
+      "event_type": "virtual_distribution",
+      "usage_id": "USE-001",
+      "unit": "VC",
+      "authorized_total": 1000,
+      "allocations": [
+        {
+          "asset_id": "ASSET-D",
+          "amount": 600
+        },
+        {
+          "asset_id": "ASSET-C",
+          "amount": 255
+        },
+        {
+          "asset_id": "ASSET-B",
+          "amount": 153
+        },
+        {
+          "asset_id": "ASSET-A",
+          "amount": 92
+        }
+      ],
+      "reserved_value": 0,
+      "governance": {
+        "state": "ACTIVE",
+        "approval": {
+          "approved": true,
+          "actor_type": "human",
+          "approver_id": "HUMAN-001",
+          "approval_ref": "APPROVAL-001"
+        }
+      },
+      "settlement": {
+        "mode": "virtual_only",
+        "conversion_requested": false,
+        "external_payment_requested": false
+      }
+    }
+  ]
+}
